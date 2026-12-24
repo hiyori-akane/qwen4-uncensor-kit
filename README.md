@@ -2,9 +2,9 @@
 
 Qwen4-35B-A3B の拒否を減らす差分（LoRA adapter）を作り、Mac 用に MLX 4bit へ変換するスクリプト一式です。
 
-- 対応するZennの記事: （URLはあとで入れます）
+- 対応するZennの記事: https://zenn.dev/hiyori_akane/articles/mac-qwen4-abliterated-mlx-gguf
 - 元の配布: note で配布していたファイル（GitHub に移しました）
-- ライセンス: このリポジトリの自作スクリプトのライセンスは未決定です（公開前に決めます）
+- ライセンス: このリポジトリのスクリプトは MIT License（`LICENSE`）です。元のモデル Qwen4-35B-A3B は Apache License 2.0 で、そのライセンス文を `LICENSE-Qwen4-Apache-2.0` として同梱しています。
 
 > 含めていないもの: `config/config.toml`。oathburn（AGPL-3.0）の設定例をもとにした設定ファイルのため、再配布してよいか確認できていません。oathburn 側の設定例をコピーして使ってください。
 
@@ -25,7 +25,7 @@ Qwen4-35B-A3B（Apache-2.0）から、拒否を減らしたモデルを作って
 - scripts/merge_adapter.py と test_merge_adapter.py: adapter の合成（テストつき）
 - scripts/setup_remote.sh、prepare_model.py、ple_cpu.py、run_oathburn.py、check_layers.py: GPU 側で無検閲化を実行する
 - config/config.toml: 無検閲化の設定（版を固定してある）
-- LICENSE（Apache-2.0）と MODIFICATIONS.md（改変の説明）
+- LICENSE（MIT）、LICENSE-Qwen4-Apache-2.0（モデルのライセンス文）と MODIFICATIONS.md（改変の説明）
 
 ## 1. 完成したモデルを使う（Mac）
 
@@ -147,6 +147,6 @@ cd scripts && uv run --with torch --with safetensors --with numpy --with pytest 
 
 ## 4. ライセンスと責任
 
-- モデルは Apache License 2.0。LICENSE と MODIFICATIONS.md を、再配布するときに付ける。
+- モデルは Apache License 2.0。LICENSE-Qwen4-Apache-2.0 と MODIFICATIONS.md を、モデルを再配布するときに付ける。
 - oathburn は AGPL-3.0（このキットには含まない）。
 - 拒否を減らしたモデルは、元のモデルの安全上の制限の一部を弱めている。法律と利用先の規約を守って使い、結果に責任を持つ。

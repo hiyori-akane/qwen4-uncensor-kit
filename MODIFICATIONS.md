@@ -1,7 +1,7 @@
 # 改変の説明（Apache License 2.0 第4条(b)）
 
 この配布物の元になったモデルは、Alibaba Cloud（Qwen チーム）の Qwen4-35B-A3B です。
-Apache License 2.0 で公開されています。LICENSE ファイルを同梱しています。
+Apache License 2.0 で公開されています。LICENSE-Qwen4-Apache-2.0 を同梱しています。
 
 - 元のモデル: Qwen/Qwen4-35B-A3B（Hugging Face、revision 849378c8db0d4537b7c6731738147378729d8920）
 - 改変したもの: 拒否を減らすために、27 個の重みに小さな差分（LoRA adapter、rank 50）を加えた。
