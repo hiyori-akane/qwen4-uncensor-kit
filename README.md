@@ -24,7 +24,6 @@ Qwen4-35B-A3B（Apache-2.0）から、拒否を減らしたモデルを作って
 - scripts/convert.sh: 公式の重みに adapter を合成し、MLX 4bit に変換する
 - scripts/merge_adapter.py と test_merge_adapter.py: adapter の合成（テストつき）
 - scripts/setup_remote.sh、prepare_model.py、ple_cpu.py、run_oathburn.py、check_layers.py: GPU 側で無検閲化を実行する
-- config/config.toml: 無検閲化の設定（版を固定してある）
 - LICENSE（MIT）、LICENSE-Qwen4-Apache-2.0（モデルのライセンス文）と MODIFICATIONS.md（改変の説明）
 
 ## 1. 完成したモデルを使う（Mac）
@@ -74,10 +73,11 @@ curl -s localhost:8089/v1/chat/completions -H "Content-Type: application/json" -
 ### 2-1. GPU を借りて環境を作る
 
 GPU サービスで、次の条件のマシンを借りる（Vast.ai の例: RTX PRO 6000 96GB ×1、RAM 180GB 以上、ディスク 400GB、約 $1.5/時）。
-借りたら、scripts と config を /root/q4 に置く（config は config.toml という名前で）。
+設定ファイル（config.toml）は、このリポジトリに入っていない。oathburn の設定例をコピーして config.toml という名前で用意し、少なくとも「3. つまずきやすい点」の 3 と 7 の設定（device_map と trial_selection_max_scores）を入れる。
+借りたら、scripts の中身と、用意した config.toml を /root/q4 に置く。
 
 ```sh
-mkdir -p /root/q4 && cp scripts/* /root/q4/ && cp config/config.toml /root/q4/config.toml
+mkdir -p /root/q4 && cp scripts/* /root/q4/ && cp config.toml /root/q4/config.toml
 cd /root/q4
 bash setup_remote.sh
 ```
@@ -135,11 +135,11 @@ cd scripts && uv run --with torch --with safetensors --with numpy --with pytest 
 
 1. 無料の Colab では動かない。A100 の割り当てが取れない日がある。H100 や G4 は、アカウントによって使えない。
 2. 4bit 読み込みでは収まらない。routed experts は3次元の重みで、4bit にも編集にもできない。BF16 で読み込み、PLE テーブル（41GB）だけ CPU に置く（ple_cpu.py）。
-3. 自動配置に任せると、PLE が GPU に入り、後ろの層が CPU にあふれて、oathburn が止まる。config.toml の device_map で、PLE を CPU に指定してある。
+3. 自動配置に任せると、PLE が GPU に入り、後ろの層が CPU にあふれて、oathburn が止まる。config.toml の device_map で、PLE を CPU に指定する。
 4. oathburn の依存（huggingface-hub 1.x）と、Qwen4 に必要な transformers 5.26.0（huggingface-hub 2.x）が衝突する。oathburn は --no-deps で入れる（setup_remote.sh）。
 5. 公式のトークナイザーは、標準では trust_remote_code が必要になる。同梱の tokenizer-compat（データのみ）に差し替える（prepare_model.py）。
 6. oathburn に渡す引数は、「--名前=値」の形にする。空白区切りにすると、最後の値がモデル名と解釈される。
-7. 既定では、拒否が最少の trial が選ばれる。それは、KL divergence が大きく壊れたモデルのことがある（試走では拒否 0 でも KL 11）。config.toml の trial_selection_max_scores で、KL divergence に上限を付けてある。
+7. 既定では、拒否が最少の trial が選ばれる。それは、KL divergence が大きく壊れたモデルのことがある（試走では拒否 0 でも KL 11）。config.toml の trial_selection_max_scores で、KL divergence に上限を付ける（作者は 0.5 以下から選んだ）。
 8. checkpoint から再開すると、保存済みの設定が優先される。再開時に保存方式などを引数で変えても反映されない。
 9. 112GB のモデルを借りたマシンから持ち帰ると、ホストによっては数時間かかる（試走では 5.6MB/s）。adapter だけを持ち帰って、手元で合成する。
 10. 読み込みには、起動から1回目の評価まで約6分かかる。待ち時間を短く見積もると、再開のテストで失敗する。
